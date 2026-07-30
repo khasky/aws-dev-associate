@@ -1,0 +1,29 @@
+# AWS CodeBuild — place at repository root or set buildspec path in project.
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - pip install --upgrade pip
+      - pip install -r requirements.txt
+  pre_build:
+    commands:
+      - echo "Running linters or unit tests here"
+      - python -m compileall src || exit 1
+  build:
+    commands:
+      - echo "Build artifacts (e.g., sam build, zip, docker build)"
+      - echo "Build done"
+  post_build:
+    commands:
+      - echo "Push artifacts or trigger downstream pipeline actions"
+
+artifacts:
+  files:
+    - "**/*"
+
+cache:
+  paths:
+    - "/root/.cache/pip/**/*"

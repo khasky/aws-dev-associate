@@ -1,0 +1,35 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Minimal SAM stack — API + Lambda (illustrative only)
+
+Globals:
+  Function:
+    Timeout: 10
+    MemorySize: 256
+    Runtime: python3.12
+    Tracing: Active
+
+Resources:
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+
+  HelloFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambda_handler_minimal.handler
+      CodeUri: ./
+      Events:
+        GetHello:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: GET
+            Path: /hello
+    Policies:
+      # Least privilege: add only what your code needs (DynamoDB, S3, etc.)
+      - AWSLambdaBasicExecutionRole
+
+Outputs:
+  ApiEndpoint:
+    Description: HTTP API base URL (add stage/path as deployed)
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}
